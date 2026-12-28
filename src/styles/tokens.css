@@ -1,0 +1,308 @@
+/* ============ Keepsake 设计令牌 ============ */
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-card: 20px;
+  --r-panel: 28px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 0.28s;
+  --dur-fast: 0.16s;
+
+  --accent: #3e6bff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(62, 107, 255, 0.13);
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, 0.13);
+  --warn: #ff9f0a;
+  --ok: #30b85a;
+
+  --sidebar-w: 240px;
+  --topbar-h: 64px;
+  --tabbar-h: 62px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* 环境光（默认极光渐变，查看器打开时由照片主色覆盖） */
+  --amb-1: #c9baff;
+  --amb-2: #ffd3bd;
+  --amb-3: #b5e8de;
+  --amb-opacity: 0.85;
+
+  --noise-opacity: 0.035;
+  --viewer-bg: #0b0b0f;
+}
+
+/* ---------- 浅色 ---------- */
+[data-theme='light'] {
+  --bg: #f4f2ef;
+  --bg-elev: #ffffff;
+  --text: #15151b;
+  --text-2: rgba(21, 21, 27, 0.64);
+  --text-3: rgba(21, 21, 27, 0.4);
+  --hairline: rgba(20, 20, 40, 0.09);
+  --hover: rgba(20, 20, 40, 0.055);
+  --active: rgba(20, 20, 40, 0.095);
+  --scrim: rgba(22, 22, 30, 0.34);
+  --thumb-bg: rgba(20, 20, 40, 0.065);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  --glass-shadow: 0 10px 34px rgba(40, 46, 90, 0.13), 0 1px 3px rgba(40, 46, 90, 0.07);
+  --glass-solid: rgba(247, 246, 244, 0.97);
+  --field-bg: rgba(255, 255, 255, 0.62);
+  --field-border: rgba(20, 20, 40, 0.1);
+  --sheet-bg: rgba(250, 249, 247, 0.86);
+  --menu-bg: rgba(252, 251, 250, 0.86);
+  --switch-off: rgba(20, 20, 40, 0.16);
+  --shadow-pop: 0 24px 64px rgba(30, 34, 70, 0.2), 0 2px 8px rgba(30, 34, 70, 0.08);
+  /* 液态模式：玻璃斜向高光与内缘光 */
+  --glass-sheen: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.08) 36%,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+  --glass-rim: inset 0 -1px 0 rgba(255, 255, 255, 0.4), inset 0 0 24px rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- 深色 ---------- */
+[data-theme='dark'] {
+  --bg: #111114;
+  --bg-elev: #1c1c1e;
+  --text: #f5f5f7;
+  --text-2: rgba(245, 245, 247, 0.66);
+  --text-3: rgba(245, 245, 247, 0.42);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hover: rgba(255, 255, 255, 0.07);
+  --active: rgba(255, 255, 255, 0.11);
+  --scrim: rgba(0, 0, 0, 0.56);
+  --thumb-bg: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.46), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --glass-solid: rgba(26, 26, 29, 0.97);
+  --field-bg: rgba(255, 255, 255, 0.07);
+  --field-border: rgba(255, 255, 255, 0.1);
+  --sheet-bg: rgba(30, 30, 34, 0.88);
+  --menu-bg: rgba(34, 34, 38, 0.86);
+  --switch-off: rgba(255, 255, 255, 0.18);
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --accent: #6e93ff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(110, 147, 255, 0.18);
+  --amb-1: #33296e;
+  --amb-2: #5c3542;
+  --amb-3: #1d4747;
+  --amb-opacity: 0.9;
+  --noise-opacity: 0.05;
+  --viewer-bg: #050507;
+  /* 液态模式：玻璃斜向高光与内缘光 */
+  --glass-sheen: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 36%,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  --glass-rim: inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 28px rgba(255, 255, 255, 0.045);
+}
+
+/* ---------- 玻璃浓度三档（清透 / 标准 / 磨砂） ---------- */
+[data-theme='light'][data-glass='clear'] {
+  --glass-blur: 12px;
+  --glass-bg: rgba(255, 255, 255, 0.36);
+  --glass-bg-strong: rgba(255, 255, 255, 0.58);
+}
+[data-theme='light'][data-glass='std'] {
+  --glass-blur: 20px;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.74);
+}
+[data-theme='light'][data-glass='frost'] {
+  --glass-blur: 32px;
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+}
+[data-theme='dark'][data-glass='clear'] {
+  --glass-blur: 12px;
+  --glass-bg: rgba(28, 28, 30, 0.32);
+  --glass-bg-strong: rgba(32, 32, 36, 0.52);
+}
+[data-theme='dark'][data-glass='std'] {
+  --glass-blur: 20px;
+  --glass-bg: rgba(28, 28, 30, 0.48);
+  --glass-bg-strong: rgba(36, 36, 40, 0.68);
+}
+[data-theme='dark'][data-glass='frost'] {
+  --glass-blur: 32px;
+  --glass-bg: rgba(28, 28, 30, 0.74);
+  --glass-bg-strong: rgba(36, 36, 40, 0.86);
+}
+
+/* ---------- 主题配色（data-palette）：主色 + 环境光，浅色/深色各自适配 ---------- */
+/* 默认 obsidian（黑曜石）即上面的原始令牌，无需重复定义 */
+
+[data-theme='light'][data-palette='aurora'] {
+  --accent: #0e9a8c;
+  --accent-soft: rgba(14, 154, 140, 0.14);
+  --amb-1: #9ff0d0;
+  --amb-2: #b9c4ff;
+  --amb-3: #d9b3ff;
+}
+[data-theme='dark'][data-palette='aurora'] {
+  --accent: #43d6bf;
+  --accent-soft: rgba(67, 214, 191, 0.2);
+  --amb-1: #0f4a44;
+  --amb-2: #22357a;
+  --amb-3: #3d2468;
+}
+
+[data-theme='light'][data-palette='sunset'] {
+  --accent: #db5a28;
+  --accent-soft: rgba(219, 90, 40, 0.14);
+  --amb-1: #ffd0a6;
+  --amb-2: #ffb0c0;
+  --amb-3: #d9c2ff;
+}
+[data-theme='dark'][data-palette='sunset'] {
+  --accent: #ff9660;
+  --accent-soft: rgba(255, 150, 96, 0.2);
+  --amb-1: #6b2c18;
+  --amb-2: #5a2136;
+  --amb-3: #34215a;
+}
+
+[data-theme='light'][data-palette='ocean'] {
+  --accent: #0b72c9;
+  --accent-soft: rgba(11, 114, 201, 0.14);
+  --amb-1: #a6d6ff;
+  --amb-2: #a9f0ee;
+  --amb-3: #c3c8ff;
+}
+[data-theme='dark'][data-palette='ocean'] {
+  --accent: #58acff;
+  --accent-soft: rgba(88, 172, 255, 0.2);
+  --amb-1: #0f3a63;
+  --amb-2: #0c4a4e;
+  --amb-3: #1b2664;
+}
+
+[data-theme='light'][data-palette='sakura'] {
+  --accent: #cf3d7c;
+  --accent-soft: rgba(207, 61, 124, 0.14);
+  --amb-1: #ffd0de;
+  --amb-2: #ffd9c4;
+  --amb-3: #e4ccff;
+}
+[data-theme='dark'][data-palette='sakura'] {
+  --accent: #ff7fb0;
+  --accent-soft: rgba(255, 127, 176, 0.2);
+  --amb-1: #56203a;
+  --amb-2: #572b33;
+  --amb-3: #35265a;
+}
+
+[data-theme='light'][data-palette='forest'] {
+  --accent: #1f8a4c;
+  --accent-soft: rgba(31, 138, 76, 0.14);
+  --amb-1: #bdeac9;
+  --amb-2: #d6edb2;
+  --amb-3: #aee2d6;
+}
+[data-theme='dark'][data-palette='forest'] {
+  --accent: #5fca7e;
+  --accent-soft: rgba(95, 202, 126, 0.2);
+  --amb-1: #1b4531;
+  --amb-2: #30472a;
+  --amb-3: #123d3a;
+}
+
+[data-theme='light'][data-palette='mono'] {
+  --accent: #3a3a44;
+  --accent-soft: rgba(58, 58, 68, 0.12);
+  --amb-1: #e4e1dc;
+  --amb-2: #d6dce4;
+  --amb-3: #ecdcd0;
+}
+[data-theme='dark'][data-palette='mono'] {
+  --accent: #b9b9c9;
+  --accent-soft: rgba(185, 185, 201, 0.16);
+  --amb-1: #34343c;
+  --amb-2: #2c3138;
+  --amb-3: #3a3038;
+}
+
+/* 深色模式下环境光降低明度 */
+[data-theme='dark'] .aurora i {
+  filter: blur(90px) saturate(120%);
+}
+
+/* ---------- 降级：不支持 backdrop-filter / 降低透明度 ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .glass-thin {
+    background: var(--glass-solid) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-thin {
+    background: var(--glass-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ---------- 尊重系统偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0.01ms;
+    --dur-fast: 0.01ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion='off'] {
+  --dur: 0.01ms;
+  --dur-fast: 0.01ms;
+}
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-contrast: more) {
+  [data-theme='light'] {
+    --text-2: rgba(21, 21, 27, 0.82);
+    --text-3: rgba(21, 21, 27, 0.62);
+    --hairline: rgba(20, 20, 40, 0.28);
+    --glass-border: rgba(20, 20, 40, 0.35);
+  }
+  [data-theme='dark'] {
+    --text-2: rgba(245, 245, 247, 0.84);
+    --text-3: rgba(245, 245, 247, 0.64);
+    --hairline: rgba(255, 255, 255, 0.28);
+    --glass-border: rgba(255, 255, 255, 0.4);
+  }
+  .glass,
+  .glass-strong,
+  .glass-thin {
+    border-width: 1.5px;
+  }
+}

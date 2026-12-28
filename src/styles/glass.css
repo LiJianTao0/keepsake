@@ -1,0 +1,259 @@
+/* ============ iOS 液态玻璃 ============ */
+.glass,
+.glass-strong,
+.glass-thin {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur, 20px)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inner);
+  position: relative;
+}
+.glass-strong {
+  background: var(--glass-bg-strong);
+}
+.glass-thin {
+  background: color-mix(in srgb, var(--glass-bg) 68%, transparent);
+  box-shadow: var(--glass-inner);
+}
+
+/* 2% 细噪点（本地 data URI，纳入 CSP img-src data:） */
+.glass::after,
+.glass-strong::after,
+.glass-thin::after,
+.noise-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--noise-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  mix-blend-mode: overlay;
+}
+
+/* 桌面端指针跟随径向高光（仅精确指针设备） */
+@media (hover: hover) and (pointer: fine) {
+  .spot {
+    position: relative;
+    overflow: hidden;
+  }
+  .spot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(255, 255, 255, 0.2),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+    z-index: 0;
+  }
+  [data-theme='dark'] .spot::before {
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(255, 255, 255, 0.1),
+      transparent 55%
+    );
+  }
+  .spot:hover::before {
+    opacity: 1;
+  }
+  .spot > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* 环境光背景：低饱和极光渐变 */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+  transition: background-color 0.3s var(--ease);
+}
+.aurora i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(80px) saturate(115%);
+  opacity: var(--amb-opacity);
+  transition: background 0.6s ease, opacity 0.6s ease;
+  will-change: transform;
+}
+.aurora i:nth-child(1) {
+  width: 62vmax;
+  height: 62vmax;
+  left: -18vmax;
+  top: -22vmax;
+  background: radial-gradient(circle at 40% 40%, var(--amb-1), transparent 68%);
+  animation: aurora-a 26s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(2) {
+  width: 58vmax;
+  height: 58vmax;
+  right: -16vmax;
+  top: -8vmax;
+  background: radial-gradient(circle at 50% 50%, var(--amb-2), transparent 66%);
+  animation: aurora-b 32s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(3) {
+  width: 64vmax;
+  height: 64vmax;
+  left: 18vmax;
+  bottom: -34vmax;
+  background: radial-gradient(circle at 50% 50%, var(--amb-3), transparent 68%);
+  animation: aurora-c 38s ease-in-out infinite alternate;
+}
+[data-motion='off'] .aurora i {
+  animation: none;
+}
+.aurora::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0.32;
+  transition: opacity 0.6s ease;
+}
+[data-theme='dark'] .aurora::after {
+  opacity: 0.55;
+}
+
+@keyframes aurora-a {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(6vmax, 5vmax, 0) scale(1.08);
+  }
+}
+@keyframes aurora-b {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-7vmax, 6vmax, 0) scale(0.96);
+  }
+}
+@keyframes aurora-c {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-5vmax, -6vmax, 0) scale(1.1);
+  }
+}
+
+/* ---------- 液态模式（data-liquid='on'）：流动折射光 + 玻璃斜向高光 ---------- */
+:root[data-liquid='on'] .glass,
+:root[data-liquid='on'] .glass-strong,
+:root[data-liquid='on'] .glass-thin {
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 20px) * 1.1 + 6px)) saturate(210%) contrast(1.04);
+  backdrop-filter: blur(calc(var(--glass-blur, 20px) * 1.1 + 6px)) saturate(210%) contrast(1.04);
+  box-shadow: var(--glass-shadow), var(--glass-inner), var(--glass-rim);
+}
+
+/* 背景流动折射光斑：默认不可见，仅液态模式淡入并开始漂移（只动 transform / opacity） */
+.aurora .lq {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  will-change: transform;
+}
+.aurora .lq1 {
+  width: 78vmax;
+  height: 78vmax;
+  left: -6vmax;
+  top: -10vmax;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    var(--accent) 42deg,
+    transparent 118deg,
+    var(--amb-2) 182deg,
+    transparent 248deg,
+    var(--amb-1) 300deg,
+    transparent 360deg
+  );
+  filter: blur(66px) saturate(160%);
+}
+.aurora .lq2 {
+  width: 54vmax;
+  height: 54vmax;
+  right: -12vmax;
+  bottom: -14vmax;
+  background: radial-gradient(circle at 50% 50%, var(--accent), transparent 64%);
+  filter: blur(72px) saturate(140%);
+}
+.aurora .lq3 {
+  width: 50vmax;
+  height: 50vmax;
+  left: 26vmax;
+  top: -18vmax;
+  background: radial-gradient(circle at 50% 50%, var(--amb-1), transparent 66%);
+  filter: blur(76px) saturate(150%);
+}
+
+:root[data-liquid='on'] .aurora .lq1 {
+  opacity: 0.3;
+  animation: lq-spin 38s linear infinite;
+}
+:root[data-liquid='on'] .aurora .lq2 {
+  opacity: 0.24;
+  animation: lq-drift 20s ease-in-out infinite alternate;
+}
+:root[data-liquid='on'] .aurora .lq3 {
+  opacity: 0.3;
+  animation: lq-drift-rev 26s ease-in-out infinite alternate;
+}
+[data-theme='dark'][data-liquid='on'] .aurora .lq1 {
+  opacity: 0.46;
+}
+[data-theme='dark'][data-liquid='on'] .aurora .lq2 {
+  opacity: 0.34;
+}
+[data-theme='dark'][data-liquid='on'] .aurora .lq3 {
+  opacity: 0.44;
+}
+/* 关闭界面动效 / 系统减弱动态效果：光斑保留但静止 */
+[data-motion='off'][data-liquid='on'] .aurora .lq {
+  animation: none !important;
+}
+
+@keyframes lq-spin {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    transform: rotate(360deg) scale(1.06);
+  }
+}
+@keyframes lq-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-7vmax, -5vmax, 0) scale(1.14);
+  }
+}
+@keyframes lq-drift-rev {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(6vmax, 5vmax, 0) scale(0.94);
+  }
+}
