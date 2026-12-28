@@ -132,14 +132,18 @@ export function buildMetadata(
   now: number = Date.now(),
   version: string = APP_VERSION,
 ): { file: MetadataFile; counts: MetadataCounts } {
-  const active = photos.filter((p) => !p.deletedAt && p.status !== 'error' && p.hash);
+  // 示例照片 / 示例相册不参与导出
+  const active = photos.filter((p) => !p.deletedAt && p.status !== 'error' && p.hash && !p.demo);
   const byId = new Map(active.map((p) => [p.id, p] as const));
+  const realAlbums = albums.filter((a) => !a.demo);
+  const realAlbumIds = new Set(realAlbums.map((a) => a.id));
   const rows: ExportedPhotoMeta[] = [];
   const tagSet = new Set<string>();
   let favorites = 0;
 
   for (const p of active) {
-    const hasMeta = p.favorite || p.tags.length > 0 || p.albumIds.length > 0 || !!p.lastViewedAt || (p.viewCount || 0) > 0;
+    const albumIds = p.albumIds.filter((id) => realAlbumIds.has(id));
+    const hasMeta = p.favorite || p.tags.length > 0 || albumIds.length > 0 || !!p.lastViewedAt || (p.viewCount || 0) > 0;
     if (!hasMeta) continue;
     const row: ExportedPhotoMeta = { hash: p.hash };
     if (p.fileName) row.fileName = p.fileName;
@@ -152,13 +156,13 @@ export function buildMetadata(
       row.tags = [...p.tags];
       for (const t of p.tags) tagSet.add(t);
     }
-    if (p.albumIds.length) row.albumIds = [...p.albumIds];
+    if (albumIds.length) row.albumIds = albumIds;
     if (p.lastViewedAt) row.lastViewedAt = p.lastViewedAt;
     if (p.viewCount) row.viewCount = p.viewCount;
     rows.push(row);
   }
 
-  const exportedAlbums: ExportedAlbum[] = albums.map((a) => {
+  const exportedAlbums: ExportedAlbum[] = realAlbums.map((a) => {
     const cover = a.coverPhotoId ? byId.get(a.coverPhotoId) : undefined;
     const row: ExportedAlbum = {
       id: a.id,

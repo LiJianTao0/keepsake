@@ -219,4 +219,20 @@ describe('整理信息导入计划', () => {
     expect(plan.photoPatches).toHaveLength(1);
     expect(plan.photoPatches[0].id).toBe('t1');
   });
+
+  it('内置示例照片与示例相册不参与导出，真实照片上的示例相册归属会被剔除', () => {
+    const demo = photo({ hash: 'demo1', favorite: true, tags: ['示例'], albumIds: ['demo-album-journey'], demo: true });
+    const real = photo({ hash: 'real1', favorite: true, albumIds: ['demo-album-journey', 'al-real'] });
+    const demoAlbum = album({ id: 'demo-album-journey', name: '示例 · 远行', demo: true });
+    const realAlbum = album({ id: 'al-real', name: '我的相册' });
+
+    const { file, counts } = buildMetadata([demo, real], [demoAlbum, realAlbum], 999);
+    expect(file.photos.map((r) => r.hash)).toEqual(['real1']);
+    expect(file.photos[0].albumIds).toEqual(['al-real']);
+    expect(file.albums.map((a) => a.id)).toEqual(['al-real']);
+    expect(counts).toEqual({ photos: 1, favorites: 1, tags: 0, albums: 1 });
+
+    const onlyDemo = buildMetadata([demo], [demoAlbum], 999);
+    expect(onlyDemo.counts).toEqual({ photos: 0, favorites: 0, tags: 0, albums: 0 });
+  });
 });

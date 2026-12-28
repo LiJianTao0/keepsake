@@ -134,7 +134,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // 示例照片（sample/*.jpg）一并预缓存，保证离线首次打开也有示例图库
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ico,woff2}'],
         globIgnores: ['screenshots/**'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,

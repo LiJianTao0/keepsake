@@ -12,6 +12,7 @@ import {
   ListChecks,
   Plus,
   Shuffle,
+  Sparkles,
   Tag,
   Trash2,
 } from 'lucide-react';
@@ -95,6 +96,7 @@ export function LibraryPage({ favorites }: { favorites?: boolean }) {
     const base = activePhotos(allPhotos);
     return favorites ? sortByDateDesc(base.filter((p) => p.favorite)) : sortByDateDesc(base);
   }, [allPhotos, favorites]);
+  const hasDemo = useMemo(() => allPhotos.some((p) => p.demo && !p.deletedAt), [allPhotos]);
 
   const sel = useSelectionController(list);
   const open = useOpenViewer(list);
@@ -188,6 +190,33 @@ export function LibraryPage({ favorites }: { favorites?: boolean }) {
           </div>
         )}
       </div>
+      {!favorites && hasDemo && (
+        <div className="demo-banner glass-thin anim-fade-up" role="note" aria-label="示例照片说明">
+          <span className="demo-banner-icon" aria-hidden>
+            <Sparkles size={17} />
+          </span>
+          <div className="demo-banner-text">
+            <b>现在看到的是内置示例照片</b>
+            <span>
+              {caps.mode === 'pc'
+                ? '它们用来展示时间线、相册、标签、重复照片与那年今日；添加你的照片文件夹后，示例会自动清空并替换成你的照片。'
+                : '它们用来展示时间线、相册、标签、重复照片与那年今日；从相册导入你的照片后，示例会自动清空并替换成你的照片。'}
+            </span>
+          </div>
+          <div className="demo-banner-actions">
+            <Link to="/help#start" className="btn btn-ghost btn-sm">
+              如何导入
+            </Link>
+            <button
+              type="button"
+              className="btn btn-soft btn-sm"
+              onClick={() => void useApp.getState().clearDemoPhotos()}
+            >
+              清空示例
+            </button>
+          </div>
+        </div>
+      )}
       {otd.length > 0 && <OnThisDayCard photos={otd} onOpen={openOtd} />}
     </>
   );

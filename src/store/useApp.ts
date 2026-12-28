@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { db, loadPrefs, savePrefs, uuid } from '../db/db';
+import { db, getMeta, loadPrefs, savePrefs, setMeta, uuid } from '../db/db';
 import { detectCapabilities, type Caps } from '../lib/capabilities';
+import { DEMO_META_REPLACED, DEMO_META_SEEDED, seedDemoLibrary } from '../lib/demo';
 import { purgeExpired, purgePhotos } from '../lib/gc';
 import { acquireWriterLock } from '../lib/locks';
 import type { ImportPlan } from '../lib/metadata';
@@ -140,6 +141,8 @@ export interface AppStore {
   runScan(dirId: string): Promise<void>;
 
   importFromFiles(files: FileList | File[]): Promise<void>;
+  /** 主动清空内置示例照片与示例相册（之后不再自动写入） */
+  clearDemoPhotos(): Promise<void>;
 
   pauseJob(): void;
   resumeJob(): void;
@@ -188,6 +191,31 @@ export const useApp = create<AppStore>()((set, get) => {
       }
       jobTimer = null;
     }, status === 'error' ? 10000 : 6500);
+  };
+
+  /**
+   * 移除内置示例照片与示例相册；返回移除的示例照片数量。
+   * 调用方负责随后 refresh()。用户的真实照片与自建相册不受影响。
+   */
+  const dropDemoLibrary = async (): Promise<number> => {
+    const demoPhotos = await db.photos.filter((p) => !!p.demo).toArray();
+    const demoAlbums = await db.albums.filter((a) => !!a.demo).toArray();
+    const ids = demoPhotos.map((p) => p.id);
+    if (ids.length) await purgePhotos(ids);
+    if (demoAlbums.length) await db.albums.bulkDelete(demoAlbums.map((a) => a.id));
+    if (ids.length || demoAlbums.length) await setMeta(DEMO_META_REPLACED, true);
+    if (ids.length) {
+      const setIds = new Set(ids);
+      const v = get().viewer;
+      if (v.open) {
+        const list = v.list.filter((id) => !setIds.has(id));
+        if (!list.length) set({ viewer: { ...EMPTY_VIEWER } });
+        else set({ viewer: { ...v, list, index: Math.min(v.index, list.length - 1) } });
+      }
+      const sel = get().selection.filter((id) => !setIds.has(id));
+      if (sel.length !== get().selection.length) set({ selection: sel });
+    }
+    return ids.length;
   };
 
   return {
@@ -248,6 +276,22 @@ export const useApp = create<AppStore>()((set, get) => {
         const hasLock = await acquireWriterLock();
         set({ readOnly: !hasLock });
         await get().refresh();
+
+        // 首次打开（图库为空且从未写入过示例）：写入内置示例照片；之后导入 / 扫描到真实照片会自动替换
+        if (hasLock && !(await getMeta(DEMO_META_SEEDED, false))) {
+          if (get().photos.length > 0) {
+            // 已有真实照片的老用户：不再写入示例
+            await setMeta(DEMO_META_SEEDED, true);
+            await setMeta(DEMO_META_REPLACED, true);
+          } else {
+            try {
+              const seeded = await seedDemoLibrary();
+              if (seeded > 0) await get().refresh();
+            } catch {
+              /* 示例写入失败不阻塞启动，下次启动会再尝试 */
+            }
+          }
+        }
 
         const perms: Record<string, DirPerm> = {};
         for (const d of get().dirs) perms[d.id] = await queryHandlePermission(d.handle);
@@ -949,6 +993,8 @@ export const useApp = create<AppStore>()((set, get) => {
         }
       });
       activeJob = null;
+      // 扫描到真实照片后，自动移除内置示例照片与示例相册
+      const removedDemo = summary.ok > 0 ? await dropDemoLibrary() : 0;
       await get().refresh();
 
       if (summary.fatal === 'PERMISSION') {
@@ -976,6 +1022,9 @@ export const useApp = create<AppStore>()((set, get) => {
       const label = `${summary.cancelled ? '扫描已取消' : '扫描完成'}：${parts.join('，')}`;
       finishJob(summary.cancelled ? 'cancelled' : 'done', label);
       get().toast(label, { kind: summary.failed > 0 && summary.ok === 0 ? 'error' : 'info' });
+      if (removedDemo > 0) {
+        get().toast(`已自动移除 ${removedDemo} 张示例照片，图库现在展示你的照片`, { duration: 4200 });
+      }
       if (summary.errors.length) {
         get().toast(`部分文件失败：${summary.errors[0]}`, { kind: 'error' });
       }
@@ -1044,17 +1093,29 @@ export const useApp = create<AppStore>()((set, get) => {
         { saveSpace: get().prefs.saveSpace },
       );
       activeJob = null;
+      // 导入到真实照片后，自动移除内置示例照片与示例相册
+      const removedDemo = summary.ok > 0 ? await dropDemoLibrary() : 0;
       await get().refresh();
       const parts = [`成功 ${summary.ok}`, `重复跳过 ${summary.skipped}`, `失败 ${summary.failed}`];
       let label = `${summary.cancelled ? '导入已取消' : '导入完成'}：${parts.join('，')}`;
       if (summary.quotaExceeded) label = `空间不足，导入已停止：${parts.join('，')}`;
       finishJob(summary.quotaExceeded || (summary.failed > 0 && summary.ok === 0) ? 'error' : summary.cancelled ? 'cancelled' : 'done', label);
       get().toast(label, { kind: summary.quotaExceeded ? 'error' : 'info' });
+      if (removedDemo > 0) {
+        get().toast(`已自动移除 ${removedDemo} 张示例照片，图库现在展示你的照片`, { duration: 4200 });
+      }
       if (summary.quotaExceeded) {
         get().toast('建议：在设置里开启“省空间”，或清空回收站后重试', { kind: 'error' });
       } else if (summary.errors.length) {
         get().toast(`部分照片失败：${summary.errors[0]}`, { kind: 'error' });
       }
+    },
+
+    async clearDemoPhotos() {
+      if (denyReadOnly()) return;
+      const n = await dropDemoLibrary();
+      await get().refresh();
+      get().toast(n ? '已清空示例照片，可以开始添加文件夹或从相册导入了' : '当前没有示例照片');
     },
 
     pauseJob() {

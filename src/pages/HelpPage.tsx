@@ -2,23 +2,32 @@ import {
   Album as AlbumIcon,
   BookOpen,
   Clock,
+  Code2,
   Copy,
+  ExternalLink,
   FolderOpen,
+  Globe,
   HardDrive,
+  Heart,
+  History,
   Image as ImageIcon,
+  Images,
   Keyboard,
   Layers,
   Palette,
+  PlayCircle,
   Search,
   ShieldCheck,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
+  Tag,
   Trash2,
   Wrench,
 } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { DailyTipCard } from '../components/Bits';
+import { BrandMark, DailyTipCard } from '../components/Bits';
 import { APP_AUTHOR, APP_VERSION } from '../lib/version';
 import { useApp } from '../store/useApp';
 
@@ -65,6 +74,69 @@ const TOC: Array<[string, string]> = [
 ];
 
 const APP_PALETTE_NAMES = '黑曜石（Obsidian，默认）、极光（Aurora）、落日（Sunset）、深海（Ocean）、樱粉（Sakura）、森野（Forest）、石墨（Graphite）';
+
+const ABOUT_FEATURES: Array<{ icon: ReactNode; title: string; text: string }> = [
+  { icon: <Images size={16} />, title: '时间线与查看器', text: '按拍摄日期倒序分组的时间线、吸顶日期、ThumbHash 模糊占位与淡入；双击 / 滚轮 / 捏合缩放，左右滑动切换，工具条自动隐藏。' },
+  { icon: <History size={16} />, title: '那年今日与时光机', text: '图库顶部自动浮现往年今天的照片；时光机按“多久没看过”加权，随机翻出一张久违的老照片。' },
+  { icon: <AlbumIcon size={16} />, title: '相册、标签与搜索', text: '相册封面自动取最新一张；标签可重命名合并；搜索支持文件名、相册、标签、收藏、日期区间组合，条件写进地址栏。' },
+  { icon: <Copy size={16} />, title: '重复照片', text: 'SHA-256 指纹找出字节级完全相同的照片，支持并排 / 滑动擦除 / 放大对比，可逐组处理，也可一键应用全部建议。' },
+  { icon: <Layers size={16} />, title: '整理模式与回收站', text: '电脑 J 保留 / K 移入回收站，手机左右滑动，删错可撤销；回收站保留 30 天，到期自动彻底清理且绝不触碰原图。' },
+  { icon: <PlayCircle size={16} />, title: '幻灯片放映', text: '查看器里一键放映当前列表，间隔可选 3 / 5 / 8 秒，自动进入沉浸模式；手动操作即暂停。' },
+  { icon: <SlidersHorizontal size={16} />, title: '右键菜单与批量操作', text: '电脑端缩略图右键即可查看、收藏、加入相册、打标签、复制文件名或移入回收站；多选栏支持批量收藏 / 取消收藏。' },
+  { icon: <Palette size={16} />, title: '外观系统', text: '深浅模式、七套主题配色、液态模式、三档玻璃浓度、网格密度、幻灯片间隔与界面动效，冷启动首帧即应用不闪屏。' },
+  { icon: <HardDrive size={16} />, title: '存储体检与整理成果', text: '查看占用与配额，重建缩略图 / 缺失预览、清理孤儿文件、申请持久化存储；收藏、相册与标签可导出为 JSON 备份并合并导入。' },
+  { icon: <ShieldCheck size={16} />, title: '数据与隐私', text: '没有账号、没有埋点、没有第三方字体或外部脚本；照片解码、指纹与缩略图全部在本机完成，离线可用。' },
+];
+
+const BOUNDARIES = ['账号与登录', '云端同步', '服务器与上传', 'AI 人脸 / 场景识别', '图片编辑与滤镜', '视频与 Live Photo', '统计埋点', '第三方字体脚本'];
+
+const CHANGELOG: Array<{ ver: string; name: string; text: string }> = [
+  {
+    ver: '1.5.0',
+    name: '初见：内置示例图库与发行版',
+    text: '首次打开即可浏览一组自带示例照片（含相册、标签、收藏与一组重复照片），添加文件夹或导入真实照片后自动清空替换；重写关于页与自述文件，新增 Windows 一键本地预览发行包。',
+  },
+  {
+    ver: '1.4.1',
+    name: '打磨：九项细节修复',
+    text: '多标签页只读拦截补齐、Ctrl / Cmd + A 全选、相册封面不再被自动锁定、查看器删除撤销回到原位、收藏页选择自动清理、手机端重复照片入口、整理模式单一撤销入口、弹窗焦点稳定、相册重命名失败保留弹窗。',
+  },
+  {
+    ver: '1.4.0',
+    name: '顺手：放映、右键与密度',
+    text: '幻灯片放映与间隔设置、电脑端照片右键菜单、多选批量收藏 / 取消收藏、网格密度（舒适 / 紧凑）、重复照片一键应用全部建议、路由骨架屏、冷启动画面与玻璃层次收紧。',
+  },
+  {
+    ver: '1.3.0',
+    name: '更名：Keepsake',
+    text: '项目正式更名为 Keepsake，界面、manifest 与备份文件名同步更新；旧版整理信息备份仍可导入，本地数据键保持不变。',
+  },
+  {
+    ver: '1.2.0',
+    name: '可携带：备份与安装体验',
+    text: '整理信息导出 / 导入（JSON）、路由级懒加载、重复照片对比弹窗（并排 / 擦除 / 缩放同步）、PWA 快捷方式与安装截图。',
+  },
+  {
+    ver: '1.1.1',
+    name: '图标：iOS 风格应用图标',
+    text: '重新设计并生成 192 / 512 / maskable / apple-touch-icon 全尺寸图标，BrandMark 与 favicon 同步换新。',
+  },
+  {
+    ver: '1.1.0',
+    name: '外观：液态模式与主题',
+    text: '新增液态模式、七套主题配色（深浅各一版）、去掉中文名只保留英文名，帮助页加入项目介绍与作者信息。',
+  },
+  {
+    ver: '1.0.0',
+    name: '定稿：V1 功能完成',
+    text: '时间线、查看器、相册、标签、搜索、重复照片、回收站、那年今日、时光机、存储体检与维护全部就绪。',
+  },
+];
+
+const STACK = ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Zustand', 'Dexie', 'vite-plugin-pwa', 'exifr', 'thumbhash', 'OPFS'];
+
+const REPO_URL = 'https://github.com/LiJianTao0/keepsake';
+const SITE_URL = 'https://lijiantao0.github.io/keepsake/';
 
 export function HelpPage() {
   const mode = useApp((s) => s.caps.mode);
@@ -118,12 +190,90 @@ export function HelpPage() {
         </nav>
 
         <Section id="about" icon={<Sparkles size={18} />} title="项目介绍">
+          <div className="help-hero">
+            <div className="help-hero-mark" aria-hidden>
+              <BrandMark size={58} />
+            </div>
+            <div className="help-hero-text">
+              <div className="help-hero-name">
+                Keepsake <span className="help-hero-ver">v{APP_VERSION}</span>
+              </div>
+              <p className="help-hero-tag">把值得珍藏的照片留在手边——本地优先、纯前端、液态玻璃风格的照片图库。</p>
+              <div className="help-pills">
+                <span className="help-pill accent">本地优先</span>
+                <span className="help-pill">无服务器</span>
+                <span className="help-pill">液态玻璃</span>
+                <span className="help-pill">可安装 PWA</span>
+                <span className="help-pill">离线可用</span>
+              </div>
+            </div>
+          </div>
           <p className="help-about-lead">
-            <b>Keepsake</b> 是一款<b>本地优先、纯前端、液态玻璃风格</b>的照片图库：电脑端以只读方式引用硬盘文件夹里的照片，iPhone 端从系统相册导入副本，两端各自独立运行——没有服务器、没有账号、没有上传，也没有云同步。
+            <b>Keepsake</b> 在英文里指“值得珍藏的纪念物、信物”。这款图库想做的是同一件事：让照片留在它们原本的位置，只把浏览与整理变得轻巧、顺手、好看。
           </p>
           <p>
-            Keepsake 希望把“浏览与整理自己的照片”做成一件轻量而顺手的事：按拍摄日期倒序的时间线、那年今日、时光机、相册 / 标签 / 搜索、整理模式（电脑 <kbd>J</kbd> / <kbd>K</kbd>，手机左右滑）、幻灯片放映、照片右键菜单、重复照片对比与一键去重、保留 30 天的回收站、存储体检与维护，以及深浅模式、七套主题配色、液态模式、玻璃浓度与网格密度等外观选项。照片解码、指纹计算、缩略图与预览生成全部在本机完成，安装后离线也能正常使用。
+            它是一款<b>本地优先、纯前端、液态玻璃风格</b>的照片图库：电脑端以只读方式引用硬盘文件夹里的照片，不复制原图；iPhone 端从系统相册导入副本，添加到主屏幕后独立运行。两端各自维护自己的图库，没有服务器、没有账号、没有上传，也没有云同步——照片解码、指纹计算、缩略图与预览生成全部在本机完成，安装后离线也能正常使用。
           </p>
+          <p>
+            首次打开时，图库会放入一组内置示例照片，方便你在导入自己的照片之前就体验时间线、相册、标签、重复照片对比与那年今日；当你添加文件夹或从相册导入真实照片后，示例会自动清空并替换为你的照片。
+          </p>
+          <div className="help-pillars">
+            <div className="help-pillar">
+              <div className="help-pillar-num">01 · 照片留在原处</div>
+              <h4>只读引用，不搬运原图</h4>
+              <p>电脑端通过目录授权以只读方式读取硬盘照片，应用只保存索引与缩略图缓存；任何删除、整理或清空操作都不会改动硬盘原图与系统相册。</p>
+            </div>
+            <div className="help-pillar">
+              <div className="help-pillar-num">02 · 两端各自安放</div>
+              <h4>没有账号，就没有云端</h4>
+              <p>电脑端引用目录、iPhone 端保存导入副本，数据只属于当前设备与浏览器。这也意味着：本应用没有备份与同步，重要照片请另行备份。</p>
+            </div>
+            <div className="help-pillar">
+              <div className="help-pillar-num">03 · 克制的液态玻璃</div>
+              <h4>为照片让路的界面</h4>
+              <p>玻璃、极光与流动光斑只做背景与层次，缩略图始终是主角；所有动效都能一键关闭，并尊重系统的“减弱动态效果”与“降低透明度”。</p>
+            </div>
+          </div>
+
+          <h3 className="help-sub">能做什么</h3>
+          <div className="help-features">
+            {ABOUT_FEATURES.map((f) => (
+              <div key={f.title} className="help-feature">
+                <span className="help-feature-icon" aria-hidden>
+                  {f.icon}
+                </span>
+                <div>
+                  <b>{f.title}</b>
+                  <span>{f.text}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="help-sub">克制的边界</h3>
+          <p>
+            Keepsake 的定位是“浏览与整理工具”，不是云端相册或修图软件。下面这些能力被有意排除在外，让应用保持轻量、离线可用，也不去碰你的照片：
+          </p>
+          <div className="help-nodo">
+            {BOUNDARIES.map((b) => (
+              <span key={b}>{b}</span>
+            ))}
+          </div>
+
+          <h3 className="help-sub">版本印记</h3>
+          <ol className="help-log">
+            {CHANGELOG.map((c) => (
+              <li key={c.ver} className="help-log-item">
+                <span className="help-log-ver">v{c.ver}</span>
+                <div className="help-log-body">
+                  <b>{c.name}</b>
+                  {c.text}
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <h3 className="help-sub">项目信息</h3>
           <div className="help-meta">
             <div className="help-meta-item">
               <div className="help-meta-k">作者</div>
@@ -132,7 +282,7 @@ export function HelpPage() {
             <div className="help-meta-item">
               <div className="help-meta-k">版本</div>
               <div className="help-meta-v">
-                v{APP_VERSION} <small>V1 定稿</small>
+                v{APP_VERSION} <small>V1 系列</small>
               </div>
             </div>
             <div className="help-meta-item">
@@ -143,7 +293,46 @@ export function HelpPage() {
               <div className="help-meta-k">当前运行</div>
               <div className="help-meta-v">{modeLabel}</div>
             </div>
+            <div className="help-meta-item">
+              <div className="help-meta-k">在线体验</div>
+              <div className="help-meta-v">
+                <a className="help-meta-link" href={SITE_URL} target="_blank" rel="noreferrer">
+                  lijiantao0.github.io/keepsake
+                </a>
+              </div>
+            </div>
+            <div className="help-meta-item">
+              <div className="help-meta-k">开源仓库</div>
+              <div className="help-meta-v">
+                <a className="help-meta-link" href={REPO_URL} target="_blank" rel="noreferrer">
+                  LiJianTao0/keepsake
+                </a>
+              </div>
+            </div>
+            <div className="help-meta-item help-meta-wide">
+              <div className="help-meta-k">技术栈</div>
+              <div className="help-stack">
+                {STACK.map((s) => (
+                  <span key={s} className="help-pill">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
+          <p className="help-p small muted" style={{ marginTop: 12 }}>
+            <Link to="/help#start" className="help-link">
+              继续阅读：快速上手
+            </Link>{' '}
+            · 查看{' '}
+            <a className="help-link" href={SITE_URL} target="_blank" rel="noreferrer">
+              <Globe size={12} style={{ verticalAlign: -1 }} /> 在线版
+            </a>{' '}
+            ·{' '}
+            <a className="help-link" href={REPO_URL} target="_blank" rel="noreferrer">
+              <Code2 size={12} style={{ verticalAlign: -1 }} /> 源码仓库 <ExternalLink size={11} style={{ verticalAlign: -1 }} />
+            </a>
+          </p>
         </Section>
 
         <Section id="start" icon={<FolderOpen size={18} />} title="快速上手">
@@ -171,6 +360,9 @@ export function HelpPage() {
               </ol>
             </div>
           </div>
+          <p className="help-p">
+            <b>关于示例照片：</b>首次打开时，图库会自带一组示例照片（含一个示例相册、若干收藏与标签，以及一组重复照片）用来展示全部功能。当你添加文件夹或从相册导入自己的照片后，示例会自动清空并替换成你的照片；也可以在图库顶部横幅里点「清空示例」提前移除。示例照片不会出现在导出的整理信息里。
+          </p>
           <p className="help-p">
             <b>两端相互独立：</b>电脑端与 iPhone 端各自维护自己的图库，没有服务器、没有账号，也没有同步与备份。两端唯一的共同点是都可以从同一份本地照片出发，各自建立索引与整理信息。
           </p>
@@ -351,6 +543,10 @@ export function HelpPage() {
 
         <Section id="faq" icon={<Clock size={18} />} title="常见问题">
           <dl className="help-faq">
+            <dt>刚打开时图库里为什么已经有照片？</dt>
+            <dd>
+              那是首次启动自动写入的<b>内置示例照片</b>，用来在导入自己的照片之前体验时间线、相册、标签、重复照片与那年今日。它只会在图库为空时写入一次；当你添加文件夹或从相册导入真实照片后，示例会自动清空并替换。也可以点图库顶部横幅里的「清空示例」立即移除，之后不会再自动出现。
+            </dd>
             <dt>为什么有些 iPhone 照片显示“无法解码”？</dt>
             <dd>
               HEIC 依赖浏览器内置的 HEIC 解码能力；当浏览器无法直接解码时，Keepsake 会按需加载自带的 HEIC 解码器转换。若仍失败，该照片会被标记为“无法解码”，但不影响其他照片；可以稍后在存储体检里尝试「重新生成缺失预览」。

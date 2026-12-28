@@ -231,7 +231,11 @@ export function SettingsPage() {
     const st = useApp.getState();
     const { file, counts } = buildMetadata(st.photos, st.albums);
     if (!counts.photos && !counts.albums) {
-      toast('还没有可导出的内容：先收藏、建相册或给照片加标签吧');
+      toast(
+        st.photos.some((p) => p.demo && !p.deletedAt)
+          ? '当前只有示例照片：先添加或导入你自己的照片，再导出整理信息'
+          : '还没有可导出的内容：先收藏、建相册或给照片加标签吧',
+      );
       return;
     }
     downloadText(metadataFileName(), JSON.stringify(file, null, 2));

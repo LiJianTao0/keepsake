@@ -39,6 +39,8 @@ export interface Photo {
   missingAt?: number;
   status: PhotoStatus;
   error?: string;
+  /** 首次启动写入的内置示例照片（用户导入 / 扫描到真实照片后自动移除） */
+  demo?: boolean;
 }
 
 export interface DirRecord {
@@ -57,6 +59,8 @@ export interface Album {
   createdAt: number;
   updatedAt: number;
   order: number;
+  /** 示例相册（仅示例图库存在时出现，替换为真实照片后一并移除） */
+  demo?: boolean;
 }
 
 export type ThemePref = 'system' | 'light' | 'dark';

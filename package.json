@@ -1,7 +1,7 @@
 {
   "name": "keepsake",
   "private": true,
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Keepsake — 本地优先、纯前端、液态玻璃风格的双端照片图库",
   "type": "module",
   "scripts": {
@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 5273 --strictPort",
     "test": "vitest run",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "package:release": "node scripts/package-release.mjs"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.15.4",
