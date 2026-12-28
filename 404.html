@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-glass="std" data-palette="obsidian" data-liquid="off">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#F4F2EF" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Keepsake — 本地优先、纯前端、液态玻璃风格的照片图库" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Keepsake" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/svg+xml" href="/keepsake/favicon.svg" />
+    <link rel="apple-touch-icon" href="/keepsake/apple-touch-icon.png" />
+    <title>Keepsake</title>
+    <style>html,body{height:100%;margin:0;overflow:hidden}#root{height:100%}html[data-theme=light]{background:#f4f2ef}html[data-theme=dark]{background:#111114}.boot-splash{color:#15151b;background:#f4f2ef;flex-direction:column;justify-content:center;align-items:center;gap:12px;height:100%;font-family:system-ui,-apple-system,Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif;display:flex}html[data-theme=dark] .boot-splash{color:#f5f5f7;background:#111114}.boot-icon{border-radius:22px;width:84px;height:84px;box-shadow:0 10px 34px #00000029}.boot-title{letter-spacing:-.02em;font-size:20px;font-weight:700}.boot-sub{opacity:.6;font-size:13px}</style>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('luma.theme') || 'system';
+          var g = localStorage.getItem('luma.glass') || 'std';
+          var p = localStorage.getItem('luma.palette') || 'obsidian';
+          if (!/^(obsidian|aurora|sunset|ocean|sakura|forest|mono)$/.test(p)) p = 'obsidian';
+          var lq = localStorage.getItem('luma.liquid') === '1';
+          var m = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var r = t === 'dark' || (t === 'system' && m) ? 'dark' : 'light';
+          var d = document.documentElement;
+          d.dataset.theme = r;
+          d.dataset.themePref = t;
+          d.dataset.glass = g === 'clear' || g === 'frost' ? g : 'std';
+          d.dataset.palette = p;
+          d.dataset.liquid = lq ? 'on' : 'off';
+          d.style.colorScheme = r;
+          var bg = r === 'dark' ? '#111114' : '#F4F2EF';
+          var mt = document.querySelector('meta[name="theme-color"]');
+          if (mt) mt.setAttribute('content', bg);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/keepsake/assets/index-xqEtvIt1.js"></script>
+    <link rel="stylesheet" crossorigin href="/keepsake/assets/index-Bu8xTwrS.css">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-76CqXdVppBCzFcVZEnLL/PRSc4e2D6Cl2UDYrhbZZjM='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="manifest" href="/keepsake/manifest.webmanifest"></head>
+  <body>
+    <div id="root">
+      <div class="boot-splash" role="status" aria-live="polite">
+        <img class="boot-icon" src="/keepsake/icons/icon-192.png" alt="" width="84" height="84" />
+        <div class="boot-title">Keepsake</div>
+        <div class="boot-sub">正在准备本地图库…</div>
+      </div>
+    </div>
+    <noscript>Keepsake 需要启用 JavaScript 才能使用。</noscript>
+  </body>
+</html>
