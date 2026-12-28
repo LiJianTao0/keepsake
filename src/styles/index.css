@@ -5261,3 +5261,214 @@ body:has(.viewer.organizing) .tip-host {
 .app-mobile .help-log-ver {
   flex-basis: 46px;
 }
+
+/* 关于页 · 数据条 / 流转 / 适合人群 / 主题配色 */
+.help-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.help-stat {
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: var(--hover);
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+.help-stat b {
+  display: block;
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.help-stat span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.help-flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.help-flow-step {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--hover);
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+.help-flow-num {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.help-flow-body {
+  min-width: 0;
+}
+.help-flow-step b {
+  display: block;
+  margin: 8px 0 3px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+.help-flow-step span {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: var(--text-2);
+}
+.help-fit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.help-fit-col {
+  padding: 12px 14px 13px;
+  border-radius: 15px;
+  background: var(--hover);
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+.help-fit-col h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+.help-fit-col h4::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.help-fit-col.cool h4::before {
+  background: var(--text-3);
+}
+.help-fit-col ul {
+  margin: 0;
+  padding-left: 17px;
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--text-2);
+}
+.help-fit-col li + li {
+  margin-top: 3px;
+}
+.help-themes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.help-theme {
+  padding: 9px 10px 11px;
+  border-radius: 14px;
+  background: var(--hover);
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+.help-theme-swatch {
+  display: block;
+  height: 24px;
+  margin-bottom: 7px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.help-theme-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+.help-theme-name small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+.help-theme-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.help-themes-note {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+@media (max-width: 980px) {
+  .help-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .help-themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .help-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .help-fit {
+    grid-template-columns: 1fr;
+  }
+  .help-themes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.app-mobile .help-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.app-mobile .help-stat {
+  padding: 9px 11px;
+  border-radius: 13px;
+}
+.app-mobile .help-stat b {
+  font-size: 17px;
+}
+.app-mobile .help-flow {
+  grid-template-columns: 1fr;
+}
+.app-mobile .help-flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+}
+.app-mobile .help-flow-num {
+  flex: none;
+}
+.app-mobile .help-flow-step b {
+  margin: 1px 0 2px;
+}
+.app-mobile .help-fit {
+  grid-template-columns: 1fr;
+}
+.app-mobile .help-themes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

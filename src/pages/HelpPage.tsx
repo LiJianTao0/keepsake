@@ -14,6 +14,7 @@ import {
   Images,
   Keyboard,
   Layers,
+  MonitorDown,
   Palette,
   PlayCircle,
   Search,
@@ -28,6 +29,7 @@ import {
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandMark, DailyTipCard } from '../components/Bits';
+import { PALETTES } from '../lib/palettes';
 import { APP_AUTHOR, APP_VERSION } from '../lib/version';
 import { useApp } from '../store/useApp';
 
@@ -75,7 +77,37 @@ const TOC: Array<[string, string]> = [
 
 const APP_PALETTE_NAMES = '黑曜石（Obsidian，默认）、极光（Aurora）、落日（Sunset）、深海（Ocean）、樱粉（Sakura）、森野（Forest）、石墨（Graphite）';
 
+const ABOUT_STATS: Array<{ num: string; label: string }> = [
+  { num: '15', label: '张示例照片，首次打开即可上手' },
+  { num: '7', label: '套主题配色，深浅各自适配' },
+  { num: '0', label: '字节上传，照片只在你的设备里' },
+  { num: '30', label: '天回收站保留，删错随时还原' },
+];
+
+const FLOW_STEPS: Array<{ title: string; text: string }> = [
+  { title: '读取', text: '电脑端只读引用硬盘目录，iPhone 从系统相册导入副本；不搬运、不改写原图。' },
+  { title: '解读', text: '解析拍摄时间、相机、镜头与曝光参数，取主色并生成 ThumbHash 模糊占位。' },
+  { title: '指纹', text: '按文件内容计算 SHA-256 指纹，用于去重，也用于备份合并时找回同一张照片。' },
+  { title: '缩略', text: '生成缩略图与 2048 像素展示版，写入浏览器私有存储 OPFS 作为缓存。' },
+  { title: '留存', text: '索引、相册、标签与收藏写入本机 IndexedDB；清除站点数据即全部归零。' },
+];
+
+const ABOUT_FITS: { good: Array<[string, string]>; cool: Array<[string, string]> } = {
+  good: [
+    ['硬盘里躺着多年没整理的老照片', '按拍摄日期自动排好时间线，还有那年今日与时光机帮你重新翻到它们。'],
+    ['在意隐私、不想把照片传到别人服务器', '零上传、零账号、零埋点，装成应用后断网也能照常浏览。'],
+    ['喜欢顺手、克制、有质感的界面', '七套主题、液态玻璃与流动光斑，随时可关，照片始终是主角。'],
+    ['需要反复筛片、去重、打标签的人', 'J / K 整理模式、字节级重复检测、右键菜单与批量操作。'],
+  ],
+  cool: [
+    ['想要手机、电脑自动同步', '没有账号也没有云端，两端各管各的图库，数据不会离开设备。'],
+    ['把相册当云端备份用', 'Keepsake 只做浏览与整理；硬盘与系统相册里的原图请另行备份。'],
+    ['需要 AI 修图、滤镜或人脸识别', '这些能力被有意排除，界面只服务于“找得到、看得清、理得顺”。'],
+  ],
+};
+
 const ABOUT_FEATURES: Array<{ icon: ReactNode; title: string; text: string }> = [
+  { icon: <Sparkles size={16} />, title: '内置示例图库', text: '首次打开自带 15 张示例照片与示例相册，含拍摄信息、标签、收藏、那年今日与一组重复照片；添加或导入真实照片后自动清空替换。' },
   { icon: <Images size={16} />, title: '时间线与查看器', text: '按拍摄日期倒序分组的时间线、吸顶日期、ThumbHash 模糊占位与淡入；双击 / 滚轮 / 捏合缩放，左右滑动切换，工具条自动隐藏。' },
   { icon: <History size={16} />, title: '那年今日与时光机', text: '图库顶部自动浮现往年今天的照片；时光机按“多久没看过”加权，随机翻出一张久违的老照片。' },
   { icon: <AlbumIcon size={16} />, title: '相册、标签与搜索', text: '相册封面自动取最新一张；标签可重命名合并；搜索支持文件名、相册、标签、收藏、日期区间组合，条件写进地址栏。' },
@@ -86,11 +118,17 @@ const ABOUT_FEATURES: Array<{ icon: ReactNode; title: string; text: string }> = 
   { icon: <Palette size={16} />, title: '外观系统', text: '深浅模式、七套主题配色、液态模式、三档玻璃浓度、网格密度、幻灯片间隔与界面动效，冷启动首帧即应用不闪屏。' },
   { icon: <HardDrive size={16} />, title: '存储体检与整理成果', text: '查看占用与配额，重建缩略图 / 缺失预览、清理孤儿文件、申请持久化存储；收藏、相册与标签可导出为 JSON 备份并合并导入。' },
   { icon: <ShieldCheck size={16} />, title: '数据与隐私', text: '没有账号、没有埋点、没有第三方字体或外部脚本；照片解码、指纹与缩略图全部在本机完成，离线可用。' },
+  { icon: <MonitorDown size={16} />, title: '一键本地运行与发行版', text: '附 Windows 发行包：解压后双击批处理即可启动只监听本机的静态服务器并打开浏览器，无需 Node.js 或联网。' },
 ];
 
 const BOUNDARIES = ['账号与登录', '云端同步', '服务器与上传', 'AI 人脸 / 场景识别', '图片编辑与滤镜', '视频与 Live Photo', '统计埋点', '第三方字体脚本'];
 
 const CHANGELOG: Array<{ ver: string; name: string; text: string }> = [
+  {
+    ver: '1.5.1',
+    name: '补遗：关于页与图标细节',
+    text: '关于页新增关键数据、一张照片进入图库的五步流转、适合与不太适合的人群、七套主题配色一览、示例图库与一键发行版两项能力说明与许可信息；自述文件顶部图标改为圆角。',
+  },
   {
     ver: '1.5.0',
     name: '初见：内置示例图库与发行版',
@@ -133,7 +171,7 @@ const CHANGELOG: Array<{ ver: string; name: string; text: string }> = [
   },
 ];
 
-const STACK = ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Zustand', 'Dexie', 'vite-plugin-pwa', 'exifr', 'thumbhash', 'OPFS'];
+const STACK = ['React 19', 'TypeScript 5.9', 'Vite 8', 'Tailwind CSS 3.4', 'Zustand 5', 'React Router 7', 'Dexie 4', 'exifr', 'thumbhash', 'heic2any', 'react-virtual', 'vite-plugin-pwa', 'Workbox', 'Vitest'];
 
 const REPO_URL = 'https://github.com/LiJianTao0/keepsake';
 const SITE_URL = 'https://lijiantao0.github.io/keepsake/';
@@ -202,11 +240,21 @@ export function HelpPage() {
               <div className="help-pills">
                 <span className="help-pill accent">本地优先</span>
                 <span className="help-pill">无服务器</span>
+                <span className="help-pill">无账号</span>
                 <span className="help-pill">液态玻璃</span>
+                <span className="help-pill">七套主题</span>
                 <span className="help-pill">可安装 PWA</span>
                 <span className="help-pill">离线可用</span>
               </div>
             </div>
+          </div>
+          <div className="help-stats">
+            {ABOUT_STATS.map((s) => (
+              <div key={s.label} className="help-stat">
+                <b>{s.num}</b>
+                <span>{s.label}</span>
+              </div>
+            ))}
           </div>
           <p className="help-about-lead">
             <b>Keepsake</b> 在英文里指“值得珍藏的纪念物、信物”。这款图库想做的是同一件事：让照片留在它们原本的位置，只把浏览与整理变得轻巧、顺手、好看。
@@ -235,6 +283,20 @@ export function HelpPage() {
             </div>
           </div>
 
+          <h3 className="help-sub">照片在这里经历了什么</h3>
+          <p>从文件到缩略图，一张照片进入 Keepsake 只需要五步，全部发生在当前设备的浏览器里：</p>
+          <div className="help-flow">
+            {FLOW_STEPS.map((s, i) => (
+              <div key={s.title} className="help-flow-step">
+                <span className="help-flow-num">{String(i + 1).padStart(2, '0')}</span>
+                <div className="help-flow-body">
+                  <b>{s.title}</b>
+                  <span>{s.text}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
           <h3 className="help-sub">能做什么</h3>
           <div className="help-features">
             {ABOUT_FEATURES.map((f) => (
@@ -248,6 +310,50 @@ export function HelpPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <h3 className="help-sub">七套主题配色</h3>
+          <div className="help-themes">
+            {PALETTES.map((p) => (
+              <div key={p.id} className="help-theme">
+                <span className="help-theme-swatch" style={{ background: p.swatch }} aria-hidden />
+                <span className="help-theme-name">
+                  {p.name} <small>{p.en}</small>
+                </span>
+                <span className="help-theme-hint">{p.hint}</span>
+              </div>
+            ))}
+          </div>
+          <p className="help-themes-note">
+            每套主题都有浅色与深色两版，可再叠加液态模式与三档玻璃浓度；切换入口在 设置 → 外观 → 主题模式，或看下文
+            <a className="help-link" href="#look">
+              「外观：主题 · 液态模式 · 玻璃」
+            </a>
+            。
+          </p>
+
+          <h3 className="help-sub">适合谁</h3>
+          <div className="help-fit">
+            <div className="help-fit-col">
+              <h4>你大概会喜欢它，如果……</h4>
+              <ul>
+                {ABOUT_FITS.good.map(([t, d]) => (
+                  <li key={t}>
+                    <b>{t}</b>：{d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="help-fit-col cool">
+              <h4>它可能不适合你，如果……</h4>
+              <ul>
+                {ABOUT_FITS.cool.map(([t, d]) => (
+                  <li key={t}>
+                    <b>{t}</b>：{d}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <h3 className="help-sub">克制的边界</h3>
@@ -307,6 +413,18 @@ export function HelpPage() {
                 <a className="help-meta-link" href={REPO_URL} target="_blank" rel="noreferrer">
                   LiJianTao0/keepsake
                 </a>
+              </div>
+            </div>
+            <div className="help-meta-item">
+              <div className="help-meta-k">许可</div>
+              <div className="help-meta-v">
+                学习与个人使用 <small>转载 / 商用请联系作者</small>
+              </div>
+            </div>
+            <div className="help-meta-item">
+              <div className="help-meta-k">起步</div>
+              <div className="help-meta-v">
+                v1.0.0 <small>V1 系列起点</small>
               </div>
             </div>
             <div className="help-meta-item help-meta-wide">
